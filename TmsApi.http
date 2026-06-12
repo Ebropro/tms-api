@@ -1,6 +1,6 @@
 @TmsApi_HostAddress = http://localhost:5006
 
-GET {{TmsApi_HostAddress}}/weatherforecast/
+GET {{TmsApi_HostAddress}}/api/enrollments/
 Accept: application/json
 
 ###
