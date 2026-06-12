@@ -1,0 +1,29 @@
+## Build output
+bin/
+obj/
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Rider / JetBrains
+.idea/
+
+## VS Code
+.vscode/
+
+## Logs
+*.log
+
+## .NET secrets (important if used later)
+secrets.json
+
+## Publish output
+publish/
+
+## OS files
+.DS_Store
+Thumbs.db
