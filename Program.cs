@@ -1,3 +1,4 @@
+using Scalar.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies; // sometimes helps resolution
 
@@ -11,7 +12,7 @@ builder.Host.UseDefaultServiceProvider(options =>
 
 // Register controller support (MVC pipeline for API controllers)
 builder.Services.AddControllers();
-
+builder.Services.AddOpenApi();
 
 // AUTHENTICATION SETUP (WHO ARE YOU?)
 
@@ -24,6 +25,10 @@ builder.Services
 
 builder.Services.AddSingleton<EnrollmentWorker>();
 builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
+//builder.Services.AddSingleton<IEnrollmentService, EnrollmentService>();
+
+builder.Services.AddProblemDetails();
+
 
 
 
@@ -41,11 +46,14 @@ builder.Services.AddOptions<PaymentOptions>()
 var app = builder.Build();
 
 app.UseMiddleware<RequestLoggingMiddleware>();
-app.UseExceptionHandler("/error");
+//app.UseExceptionHandler("/error");
+
+app.UseStatusCodePages();
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
+
 
 // Minimal API endpoint protected by authorization
 app.MapGet("/api/enrollments/worker-smoke", (EnrollmentWorker worker) =>
@@ -63,5 +71,26 @@ letterGrade = "A"
 }))
 .RequireAuthorization(); // Forces authentication before execution
 
+app.MapOpenApi(); // enables /openapi.json
+
+
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler();
+}
 app.MapControllers();
+
+
+app.MapGet("/api/error", () =>
+{
+    throw new TmsDatabaseException("Simulated database failure for ProblemDetails testing");
+});
+
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapScalarApiReference(); // UI
+}
 app.Run();
+
